@@ -37,23 +37,24 @@ public:
 	glm::vec3 getPosition() { return getModelMatrix()[3]; }
 
 	CubicLine* setCubicLine(glm::vec3 p1, glm::vec3 p2, glm::vec3 p3, glm::vec3 p4, float speed);
-	CubicLine* getCubicLine() { return cubicLine_.get(); }
 
 	void setPosition(glm::vec3 pos);
 
 	CubicSpline* setCubicSpline(std::vector<glm::vec3> points, float speed);
 	void setCurvePoint(Transformation* curve, int index) { curve_ = curve; curveIndex_ = index; }
+	Transformation* getCurve() { return path_; }
+	void detachCurve(Transformation* curve) { if (curve_ == curve) curve_ = nullptr; }
 
 private:
 	Model model_;
 	std::unique_ptr<CompositeTransformation> transformation_;
-	std::unique_ptr<ParametricLine> parametricLine_;
-	std::unique_ptr<CubicLine> cubicLine_;
-	std::unique_ptr<CubicSpline> cubicSpline_;
 	Material material_;
 	int index = 0;
 	bool canBePicked_ = true;
 	Translation* translation_ = nullptr;
 	Transformation* curve_ = nullptr;
 	int curveIndex_ = -1;
+
+	void setPath(std::unique_ptr<Transformation> path);
+	Transformation* path_ = nullptr; // curve this object rides on (owned by transformation_)
 };

@@ -148,6 +148,11 @@ void Scene::removeObject(size_t index)
 		}
 	}
 
+	Transformation* curve = object->getCurve();
+	if (curve) {
+		for (auto& o : objects_) o->detachCurve(curve);  // markers stop pointing to the deleted curve
+	}
+
 	objects_.erase(objects_.begin() + index);
 	printf("Object at index %zu removed.\n", index);
 }
