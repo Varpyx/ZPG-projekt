@@ -15,10 +15,13 @@ out vec3 vertexColor;
 
 void main()
 {
-    mat4 M = modelMatrix * instanceMatrix;      // whole group * this instance
+    //bcs of modelMatrix we can change all at once
+    mat4 M = instanceMatrix *  modelMatrix; // must be in this order - every thing rotates around itseft
     worldPos = vec3(M * vec4(vp, 1.0));
+
     mat3 normalMatrix = transpose(inverse(mat3(M)));
     worldNorm = normalize(normalMatrix * vn);
+
     vertexColor = fragmentColor;
     gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
 }

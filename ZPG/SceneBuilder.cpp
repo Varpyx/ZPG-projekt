@@ -423,30 +423,24 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	ShaderProgram* instanced10 = scene10->addShaderProgram("shaders/instanced.vert", "shaders/phong.frag");
 	ShaderProgram* ground10 = scene10->addShaderProgram("shaders/light.vert", "shaders/diffuse.frag");
 
-	// random model matrices: position in area x area, random Y rotation and size
-	auto randomMatrices = [](int count, float area, float minScale, float maxScale) {
-		std::vector<glm::mat4> matrices;
-		for (int i = 0; i < count; i++) {
-			float x = area * (rand() / (float)RAND_MAX - 0.5f);
-			float z = area * (rand() / (float)RAND_MAX - 0.5f);
-			float s = minScale + (maxScale - minScale) * rand() / (float)RAND_MAX;
-
-			glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(x, 0.0f, z));
-			m = glm::rotate(m, glm::radians(360.0f * rand() / RAND_MAX), glm::vec3(0.0f, 1.0f, 0.0f));
-			matrices.push_back(glm::scale(m, glm::vec3(s)));
+	std::vector<glm::mat4> treeMatrices;
+	for (int x = 0; x < 70; x++) {
+		for (int z = 0; z < 70; z++) {
+			glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(x * 1.0f - 34.5f, 0.0f, z * 1.0f - 34.5f));
+			if ((x + z) % 2 == 0) {
+				m = glm::scale(m, glm::vec3(0.05f));                                    //big
+			} else {
+				m = glm::rotate(m, glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));    //rotated and smaller
+				m = glm::scale(m, glm::vec3(0.035f));                                    
+			}
+			treeMatrices.push_back(m);
 		}
-		return matrices;
-	};
+	}
 
-	srand(10);
-	// setInstances must be called before the model is copied into the object
+	// setInstances before the model is copied into the object
 	Model forest(tree, 92814, 6, true, false);
-	forest.setInstances(randomMatrices(5000, 100.0f, 0.03f, 0.07f));
-	scene10->addDrawableObject(forest, createMaterial(instanced10, nullptr, 0, glm::vec3(0.2f, 0.6f, 0.2f)), 1.0f, glm::vec3(0.0f)).setCanBePicked(false);
-
-	Model grass(bushes, 8730, 6, true, false);
-	grass.setInstances(randomMatrices(10000, 100.0f, 0.1f, 0.3f));
-	scene10->addDrawableObject(grass, createMaterial(instanced10, nullptr, 0, glm::vec3(0.4f, 0.8f, 0.3f)), 1.0f, glm::vec3(0.0f)).setCanBePicked(false);
+	forest.setInstances(treeMatrices);
+	scene10->addDrawableObject(forest, createMaterial(instanced10, nullptr, 0, glm::vec3(0.2f, 0.6f, 0.2f)), 1.0f, glm::vec3(0.0f));
 
 	scene10->addDrawableObject(Model(plain, sizeof(plain) / (6 * sizeof(float)), 6, true, false), createMaterial(ground10, nullptr, 0, glm::vec3(0.45f, 0.29f, 0.13f)), 50.0f, glm::vec3(0.0f));
 

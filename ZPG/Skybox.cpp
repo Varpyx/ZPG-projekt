@@ -68,14 +68,14 @@ Skybox::Skybox(const char* posX, const char* negX,
 
     stbi_set_flip_vertically_on_load(false);
 
-    int width, height, nrChannels;
+    int width, height;
     unsigned char* data;
     for (int i = 0; i < 6; i++)
     {
-        data = stbi_load(faces[i], &width, &height, &nrChannels, 3);
+        data = stbi_load(faces[i], &width, &height, nullptr, 4);
         if (data)
         {
-            glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+            glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
             stbi_image_free(data);
         }
         else
@@ -89,6 +89,8 @@ Skybox::Skybox(const char* posX, const char* negX,
 
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	//dont repeat, clamp to edge
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);

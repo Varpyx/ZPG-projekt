@@ -90,7 +90,7 @@ void Model::setInstances(const std::vector<glm::mat4>& matrices)
 	for (int i = 0; i < 4; i++) {
 		glEnableVertexAttribArray(4 + i);
 		glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (GLvoid*)(sizeof(glm::vec4) * i));
-		glVertexAttribDivisor(4 + i, 1); // next matrix per instance, not per vertex
+		glVertexAttribDivisor(4 + i, 1); // 1 = next matrix per instance, not per vertex
 	}
 
 	glBindVertexArray(0);
