@@ -74,6 +74,34 @@ Model::Model(const float* data, unsigned int vertexCount, unsigned int floatPerV
 	glBindVertexArray(0);
 }
 
+void Model::setInstances(const std::vector<glm::mat4>& matrices)
+{
+	instanceCount_ = static_cast<unsigned int>(matrices.size());
+
+	glBindVertexArray(vao_);
+
+	// second VBO with one model matrix per instance
+	GLuint instanceVBO = 0;
+	glGenBuffers(1, &instanceVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, instanceVBO);
+	glBufferData(GL_ARRAY_BUFFER, matrices.size() * sizeof(glm::mat4), matrices.data(), GL_STATIC_DRAW);
+
+	// mat4 = 4x vec4 -> attribute locations 4, 5, 6, 7
+	for (int i = 0; i < 4; i++) {
+		glEnableVertexAttribArray(4 + i);
+		glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (GLvoid*)(sizeof(glm::vec4) * i));
+		glVertexAttribDivisor(4 + i, 1); // next matrix per instance, not per vertex
+	}
+
+	glBindVertexArray(0);
+}
+
+void Model::drawInstanced()
+{
+	glBindVertexArray(vao_);
+	glDrawArraysInstanced(GL_TRIANGLES, 0, vertexCount_, instanceCount_); // ONE draw call
+}
+
 void Model::draw()
 {
 	glBindVertexArray(vao_);

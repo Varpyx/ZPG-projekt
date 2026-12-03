@@ -7,6 +7,7 @@
 #include <glm/ext/scalar_constants.hpp>
 #include <ctime>
 #include <string>
+#include <algorithm>
 
 Scene::~Scene()
 {
@@ -27,9 +28,9 @@ DrawableObject& Scene::addDrawableObject(Model model, Material material,
 	return *objects_.back();
 }
 
-Light* Scene::addLight(glm::vec3 position, glm::vec4 diffuse, glm::vec4 specular, int type, glm::vec3 direction)
+Light* Scene::addLight(glm::vec3 position, glm::vec4 diffuse, glm::vec4 specular, int type, glm::vec3 direction, glm::vec3 att, float cutOff)
 {
-	lights_.push_back(std::make_unique<Light>(position, diffuse, specular, type, direction));
+	lights_.push_back(std::make_unique<Light>(position, diffuse, specular, type, direction, att, cutOff));
 	return lights_.back().get();
 }
 
@@ -75,13 +76,13 @@ void Scene::draw()
 
 		//lights
 		program->setUniform("ambient", ambient_);
-		if (flashlightOn_) {
-			program->setUniform("numberOfLights", static_cast<int>(lights_.size()+1));
-		} else {
-			program->setUniform("numberOfLights", static_cast<int>(lights_.size()));
-		}
 
-		for (int i = 0; i < lights_.size(); i++) {
+		const int maxLights = 10; // must match MAX_LIGHTS in shaders
+		int lightCount = std::min(static_cast<int>(lights_.size()), maxLights);
+		bool flashlight = flashlightOn_ && lightCount < maxLights; // flashlight only if it still fits
+		program->setUniform("numberOfLights", lightCount + (flashlight ? 1 : 0));
+
+		for (int i = 0; i < lightCount; i++) {
 			std::string baseName = "lights[" + std::to_string(i) + "]";
 
 			program->setUniform((baseName + ".position").c_str(), glm::vec4(lights_[i]->getPosition(), 1.0));
@@ -90,16 +91,18 @@ void Scene::draw()
 			program->setUniform((baseName + ".specular").c_str(), lights_[i]->getSpecular());
 			program->setUniform((baseName + ".type").c_str(), lights_[i]->getType());
 			program->setUniform((baseName + ".att").c_str(), lights_[i]->getAtt());
+			program->setUniform((baseName + ".cutOff").c_str(), lights_[i]->getCutOff());
 		}
 
-		if (flashlightOn_) {
-			std::string baseName = "lights[" + std::to_string(lights_.size()) + "]";
+		if (flashlight) {
+			std::string baseName = "lights[" + std::to_string(lightCount) + "]";
 			program->setUniform((baseName + ".position").c_str(), glm::vec4(camera_.getCameraPosition(), 1.0));      
 			program->setUniform((baseName + ".direction").c_str(), glm::vec4(camera_.getCameraTarget(), 0.0f));  
 			program->setUniform((baseName + ".diffuse").c_str(), glm::vec4(1.0f));
 			program->setUniform((baseName + ".specular").c_str(), glm::vec4(1.0f));
 			program->setUniform((baseName + ".type").c_str(), 2); // 2 = spot
 			program->setUniform((baseName + ".att").c_str(), glm::vec3(1.0,0.3,0.1));
+			program->setUniform((baseName + ".cutOff").c_str(), 0.97f);
 		}
 
 	}

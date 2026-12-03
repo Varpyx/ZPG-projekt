@@ -9,6 +9,7 @@ struct Light {
     vec4 direction;
     vec3 att;
     int type;
+    float cutOff; // cos of the cone half-angle (spotlight only)
 };
 
 in vec3 worldPos;
@@ -21,6 +22,10 @@ uniform int numberOfLights;
 uniform vec4 ambient;
 uniform vec3 fragmentColor;
 
+// material: ambient and diffuse reflection (Lambert has no specular part)
+uniform vec3 ra;
+uniform vec3 rd;
+
 float attenuation(float d, float c, float l, float q)
 {
     return clamp(1.0 / (c + l * d + q * d * d), 0.0, 1.0);
@@ -29,7 +34,7 @@ float attenuation(float d, float c, float l, float q)
 void main(void)
 {
     vec3 norm = normalize(worldNorm);
-    vec3 result = ambient.rgb;
+    vec3 result = ra * ambient.rgb;
     
     //Ia + sum(Id)
     for(int i = 0; i < numberOfLights; i++) {
@@ -49,7 +54,7 @@ void main(void)
         
             //flashlight or reflector
             if (lights[i].type == 2){
-                float alpha = 0.97;
+                float alpha = lights[i].cutOff;
                 float dotLF = dot(lightDir, normalize(-lights[i].direction.xyz));
             
                 float intensity = clamp((dotLF - alpha) / (1.0 - alpha), 0.0, 1.0);
@@ -57,7 +62,7 @@ void main(void)
             }
         }
         float diff = max(dot(lightDir, norm), 0.0);
-        result += att * diff * lights[i].diffuse.rgb;
+        result += att * diff * rd * lights[i].diffuse.rgb;
         
     }
 

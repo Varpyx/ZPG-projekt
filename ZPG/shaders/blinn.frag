@@ -9,6 +9,7 @@ struct Light {
     vec4 direction;
     vec3 att;
     int type;
+    float cutOff; // cos of the cone half-angle (spotlight only)
 };
 
 in vec3 worldPos;
@@ -25,6 +26,12 @@ uniform vec4 ambient; // amb of the scene
 
 uniform vec3 fragmentColor;
 
+// material: ambient, diffuse, specular reflection and shininess
+uniform vec3 ra;
+uniform vec3 rd;
+uniform vec3 rs;
+uniform float shininess;
+
 float attenuation(float d, float c, float l, float q)
 {
     float att=1.0/ (c + l*d + q*d*d);
@@ -40,7 +47,7 @@ void main(void)
     vec3 color = useColor ? vertexColor : fragmentColor;
 
     // ambient
-    vec3 result = ambient.rgb * color;
+    vec3 result = ra * ambient.rgb * color;
 
     for(int i = 0; i < numberOfLights; i++) {
         vec3 lightDir;
@@ -59,7 +66,7 @@ void main(void)
         
             //flashlight or reflector
             if (lights[i].type == 2){
-                float alpha = 0.97;
+                float alpha = lights[i].cutOff;
                 float dotLF = dot(lightDir, normalize(-lights[i].direction.xyz));
             
                 float intensity = clamp((dotLF - alpha) / (1.0 - alpha), 0.0, 1.0);
@@ -69,19 +76,19 @@ void main(void)
 
         // diffuse
         float diff = max(dot(norm, lightDir), 0.0);
-        result += att * diff * lights[i].diffuse.rgb * color;
+        result += att * diff * rd * lights[i].diffuse.rgb * color;
 
         // spec
         //hlafway vector
         vec3 halfwayDir = normalize(lightDir + viewDir);
-        float spec = pow(max(dot(norm, halfwayDir), 0.0), 64.0);
+        float spec = pow(max(dot(norm, halfwayDir), 0.0), shininess);
 
         // light source on the wrong side?
         if (dot(norm, lightDir) < 0.0) {
             spec = 0.0;
         }
 
-        result += att * spec * lights[i].specular.rgb; 
+        result += att * spec * rs * lights[i].specular.rgb; 
     }
 
     //I = Ia + Id + Is

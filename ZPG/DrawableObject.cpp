@@ -73,7 +73,8 @@ void DrawableObject::draw()
 
 	shaderProgram->updateCameraUniforms();
 	shaderProgram->setUniform("modelMatrix", getModelMatrix());
-	model_.draw();
+	if (model_.isInstanced()) model_.drawInstanced();
+	else model_.draw();
 }
 
 void DrawableObject::setPosition(glm::vec3 pos) {

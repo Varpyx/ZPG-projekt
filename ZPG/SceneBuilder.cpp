@@ -31,6 +31,10 @@
 #include "Transformation/Scale.h"
 #include "Transformation/Translation.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/constants.hpp>
+#include <cmath>
+
 
 Material SceneBuilder::createMaterial(ShaderProgram* shaderProgram, const char* path, int textureUnit, glm::vec3 color, bool useColor)
 {
@@ -94,7 +98,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 		0.1f, glm::vec3(0.0f, 0.0f, 0.3f), 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
 	fiona.addTransformation(std::make_unique<Rotation>(glm::vec3(1.0f, 0.0f, 0.0f), 90.0f));
 	scene1->addDrawableObject(
-		Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(loginShader1, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
+		Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(loginShader1, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
 		0.1f, glm::vec3(0.2f, 0.2f, 0.3f));
 
 	scene1->createSkybox(
@@ -108,9 +112,9 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	// Scene 2: textures on plain!
 	Scene* scene2 = scenes.emplace_back(std::make_unique<Scene>(Camera(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), aspect))).get();
 	ShaderProgram* loginShader2 = scene2->addShaderProgram("shaders/basic.vert", "shaders/login.frag");
-	//scene2->addDrawableObject(Model(sphere, 2880), createMaterial(mesh2, nullptr, 0, glm::vec3(0.4f, 0.6f, 1.0f)), 0.4f, glm::vec3(0.3f, 0.0f, 0.0f));
+	//scene2->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(mesh2, nullptr, 0, glm::vec3(0.4f, 0.6f, 1.0f)), 0.4f, glm::vec3(0.3f, 0.0f, 0.0f));
 	scene2->addDrawableObject(
-		Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(loginShader2, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
+		Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(loginShader2, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
 		0.1f, glm::vec3(0.8f, -0.8f, 0.0f));
 
 	ShaderProgram* uvShader2 = scene2->addShaderProgram("shaders/uv.vert", "shaders/uv.frag");
@@ -145,8 +149,8 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	ShaderProgram* flat3 = scene3->addShaderProgram("shaders/basic.vert", "shaders/basic2.frag");
 	ShaderProgram* loginShader3 = scene3->addShaderProgram("shaders/basic.vert", "shaders/login.frag");
 	ShaderProgram* treeShader = scene3->addShaderProgram("shaders/tree.vert", "shaders/phong.frag");
-	ShaderProgram* bushShader = scene3->addShaderProgram("shaders/bush.vert", "shaders/phong.frag");
-	ShaderProgram* ambient = scene3->addShaderProgram("shaders/bush.vert", "shaders/diffuse.frag");
+	ShaderProgram* bushShader = scene3->addShaderProgram("shaders/light.vert", "shaders/phong.frag");
+	ShaderProgram* ground3 = scene3->addShaderProgram("shaders/light.vert", "shaders/diffuse.frag");
 	ShaderProgram* clock3 = scene3->addShaderProgram("shaders/clock.vert", "shaders/clock.frag");
 
 	scene3->addDrawableObject(Model(sphere, 2880, 6, true, false),
@@ -182,10 +186,10 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 		trees.setTransformation(std::move(tt));
 
 	}
-	scene3->addDrawableObject(Model(plain, sizeof(plain) / (6 * sizeof(float))), createMaterial(ambient, nullptr, 0, glm::vec3(0.45f, 0.29f, 0.13f)), 10.0f, glm::vec3(0.0f, 0.1f, 0.0f));
+	scene3->addDrawableObject(Model(plain, sizeof(plain) / (6 * sizeof(float)), 6, true, false), createMaterial(ground3, nullptr, 0, glm::vec3(0.45f, 0.29f, 0.13f)), 10.0f, glm::vec3(0.0f, 0.1f, 0.0f));
 
-	scene3->addDrawableObject(Model(sphere, 2880), createMaterial(flat3, nullptr, 0, glm::vec3(1.0f, 0.6f, 0.0f)), 0.02f, glm::vec3(3.0f, 0.2f, -3.0f));
-	scene3->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(loginShader3, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.5f, glm::vec3(0.8f, 1.0f, -3.0f));
+	scene3->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(flat3, nullptr, 0, glm::vec3(1.0f, 0.6f, 0.0f)), 0.02f, glm::vec3(3.0f, 0.2f, -3.0f));
+	scene3->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(loginShader3, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.5f, glm::vec3(0.8f, 1.0f, -3.0f));
 
 	DrawableObject& clock1 = scene3->addDrawableObject(Model(clockModel, 44826, 9), createMaterial(clock3, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.05f, glm::vec3(2.0f, 0.3f, -4.0f));
 	clock1.addTransformation(std::make_unique<Rotation>(glm::vec3(0.0f, 1.0f, 0.0f), 180.0f, 0.0f));
@@ -215,7 +219,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	Scene* scene4 = scenes.emplace_back(std::make_unique<Scene>(Camera(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 0.0f, -1.0f), aspect))).get();
 	ShaderProgram* loginShader4 = scene4->addShaderProgram("shaders/basic.vert", "shaders/login.frag");
 	scene4->addDrawableObject(
-		Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(loginShader4, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
+		Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(loginShader4, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
 		1.0f, glm::vec3(0.0f, 0.0f, 0.0f));
 
 	//Scene 5: planets
@@ -258,7 +262,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	Moon.setTransformation(std::move(mt));
 
 	scene5->addDrawableObject(
-		Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(login5, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
+		Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(login5, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
 		0.1f, glm::vec3(0.8f, -0.8f, 0.0f));
 
 	DrawableObject& Ufo = scene5->addDrawableObject(
@@ -278,7 +282,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	ShaderProgram* login6 = scene6->addShaderProgram("shaders/basic.vert", "shaders/login.frag");
 
 	scene6->addDrawableObject(
-		Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(login6, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
+		Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(login6, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)),
 		0.1f, glm::vec3(0.8f, -0.8f, 0.0f));
 
 	DrawableObject& clock = scene6->addDrawableObject(
@@ -299,11 +303,13 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	ShaderProgram* ball4 = scene7->addShaderProgram("shaders/light.vert", "shaders/blinn.frag");
 	ShaderProgram* login7 = scene7->addShaderProgram("shaders/basic.vert", "shaders/login.frag");
 
-	scene7->addDrawableObject(Model(sphere, 2880), createMaterial(ball1, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(0.0f, 1.0f, 0.0f));
-	scene7->addDrawableObject(Model(sphere, 2880), createMaterial(ball2, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(1.0f, 0.0f, 0.0f));
-	scene7->addDrawableObject(Model(sphere, 2880), createMaterial(ball3, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(0.0f, -1.0f, 0.0f));
-	scene7->addDrawableObject(Model(sphere, 2880), createMaterial(ball4, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(-1.0f, 0.0f, 0.0f));
-	scene7->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(login7, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.3f, glm::vec3(1.8f, -0.8f, 0.0f));
+	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(ball1, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(0.0f, 1.0f, 0.0f));
+	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(ball2, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(1.0f, 0.0f, 0.0f));
+	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(ball3, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(0.0f, -1.0f, 0.0f));
+	Material blinnMaterial = createMaterial(ball4, nullptr, 0, glm::vec3(0.385, 0.647, 0.812));
+	blinnMaterial.setCoefficients(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), 64.0f); // Blinn needs a higher exponent than Phong for a similar highlight
+	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), blinnMaterial, 0.3f, glm::vec3(-1.0f, 0.0f, 0.0f));
+	scene7->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(login7, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.3f, glm::vec3(1.8f, -0.8f, 0.0f));
 
 	//SCENE 8: fireflys in forest :)
 	Scene* scene8 = scenes.emplace_back(std::make_unique<Scene>(Camera(glm::vec3(1.0f, 0.5f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), aspect))).get();
@@ -316,8 +322,8 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	ShaderProgram* flat8 = scene8->addShaderProgram("shaders/basic.vert", "shaders/basic2.frag");
 	ShaderProgram* loginShader8 = scene8->addShaderProgram("shaders/basic.vert", "shaders/login.frag");
 	ShaderProgram* treeShader8 = scene8->addShaderProgram("shaders/tree.vert", "shaders/phong.frag");
-	ShaderProgram* bushShader8 = scene8->addShaderProgram("shaders/bush.vert", "shaders/phong.frag");
-	ShaderProgram* diffuse = scene8->addShaderProgram("shaders/bush.vert", "shaders/diffuse.frag");
+	ShaderProgram* bushShader8 = scene8->addShaderProgram("shaders/light.vert", "shaders/phong.frag");
+	ShaderProgram* diffuse = scene8->addShaderProgram("shaders/light.vert", "shaders/diffuse.frag");
 	ShaderProgram* uvShader8 = scene8->addShaderProgram("shaders/uv.vert", "shaders/uv.frag");
 
 
@@ -350,10 +356,10 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 		trees.setTransformation(std::move(tt));
 
 	}
-	DrawableObject& plane = scene8->addDrawableObject(Model(PlaneModel, 2904, 8, true, false, false, true ), createMaterial(uvShader8, "Textures/grass.png", 0, glm::vec3(1.0f)));
+	DrawableObject& plane = scene8->addDrawableObject(Model(PlaneModel, 2904, 8, true, false, false, true ), createMaterial(uvShader8, "Textures/grass.png", 0, glm::vec3(1.0f)), 0.7f);
 	plane.setCanBePicked(false);
 
-	scene8->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float))), createMaterial(loginShader8, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.5f, glm::vec3(0.8f, 1.0f, -3.0f));
+	scene8->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(loginShader8, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.5f, glm::vec3(0.8f, 1.0f, -3.0f));
 
 	for (int i = 0; i < 8; i++) {
 		glm::vec3 start(0.5f + 6.0f * rand() / RAND_MAX, 0.3f + 0.5f * rand() / RAND_MAX, 0.5f - 6.0f * rand() / RAND_MAX);
@@ -381,22 +387,71 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 		"Textures/skybox_night/front.png",   
 		"Textures/skybox_night/back.png");
 
-	//SCENE 9 : Bezier!
+	//SCENE 9 : Bezier spline - track with two hairpins and a hill
 
-	Scene* scene9 = scenes.emplace_back(std::make_unique<Scene>(Camera(glm::vec3(1.0f, 0.5f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), aspect))).get();
+	Scene* scene9 = scenes.emplace_back(std::make_unique<Scene>(Camera(glm::vec3(0.0f, 7.0f, 11.0f), glm::vec3(0.0f, -0.55f, -1.0f), aspect))).get();
+	ShaderProgram* uvShader9 = scene9->addShaderProgram("shaders/uv.vert", "shaders/uv.frag");
+
+	scene9->addDrawableObject(Model(PlaneModel, 2904, 8, true, false, false, true),
+		createMaterial(uvShader9, "Textures/grass.png", 0, glm::vec3(1.0f)), 0.7f).setCanBePicked(false);
+
+	scene9->createSkybox(
+		"Textures/cubemap/posx.jpg",
+		"Textures/cubemap/negx.jpg",
+		"Textures/cubemap/posy.jpg",
+		"Textures/cubemap/negy.jpg",
+		"Textures/cubemap/posz.jpg",
+		"Textures/cubemap/negz.jpg");
 
 	scene9->startBezierSpline({
-	glm::vec3(-2.0f, 0.0f, 0.0f),
-	glm::vec3(-1.0f, 2.0f, 0.0f),
-	glm::vec3(1.0f, 2.0f, 0.0f),
-	glm::vec3(2.0f, 0.0f, 0.0f),   // sdílený bod
-	glm::vec3(3.0f,-2.0f, 0.0f),
-	glm::vec3(5.0f,-2.0f, 0.0f),
-	glm::vec3(6.0f, 0.0f, 0.0f)
-		}, 0.2f);
+		glm::vec3(-7.0f, 0.25f,  4.0f), glm::vec3(-5.9f, 0.25f,  4.0f), glm::vec3( 5.9f, 0.25f,  4.0f),
+		glm::vec3( 7.0f, 0.25f,  4.0f), glm::vec3( 8.1f, 0.25f,  4.0f), glm::vec3( 9.0f, 0.25f,  3.1f),
+		glm::vec3( 9.0f, 0.25f,  2.0f), glm::vec3( 9.0f, 0.25f,  0.9f), glm::vec3( 8.1f, 0.25f,  0.0f),
+		glm::vec3( 7.0f, 0.25f,  0.0f), glm::vec3( 5.9f, 0.25f,  0.0f), glm::vec3(-5.9f, 0.25f,  0.0f),
+		glm::vec3(-7.0f, 0.25f,  0.0f), glm::vec3(-8.1f, 0.25f,  0.0f), glm::vec3(-9.0f, 0.25f, -0.9f),
+		glm::vec3(-9.0f, 0.25f, -2.0f), glm::vec3(-9.0f, 0.25f, -3.1f), glm::vec3(-8.1f, 0.25f, -4.0f),
+		glm::vec3(-7.0f, 0.25f, -4.0f), glm::vec3(-5.9f, 0.25f, -4.0f), glm::vec3( 5.9f, 1.75f, -4.0f),
+		glm::vec3( 7.0f, 1.75f, -4.0f)
+		}, 0.08f);
 
-	scene9->addLight(glm::vec3(2.0f, 3.0f, 3.0f), glm::vec4(1.0f), glm::vec4(1.0f));
+	scene9->addLight(glm::vec3(0.0f), glm::vec4(1.0f), glm::vec4(0.5f), 0, glm::vec3(-0.4f, -1.0f, -0.3f)); // sun
 	scene9->setAmbient(glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
+
+	//SCENE 10 : Instancing
+
+	Scene* scene10 = scenes.emplace_back(std::make_unique<Scene>(Camera(glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f), aspect))).get();
+	ShaderProgram* instanced10 = scene10->addShaderProgram("shaders/instanced.vert", "shaders/phong.frag");
+	ShaderProgram* ground10 = scene10->addShaderProgram("shaders/light.vert", "shaders/diffuse.frag");
+
+	// random model matrices: position in area x area, random Y rotation and size
+	auto randomMatrices = [](int count, float area, float minScale, float maxScale) {
+		std::vector<glm::mat4> matrices;
+		for (int i = 0; i < count; i++) {
+			float x = area * (rand() / (float)RAND_MAX - 0.5f);
+			float z = area * (rand() / (float)RAND_MAX - 0.5f);
+			float s = minScale + (maxScale - minScale) * rand() / (float)RAND_MAX;
+
+			glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(x, 0.0f, z));
+			m = glm::rotate(m, glm::radians(360.0f * rand() / RAND_MAX), glm::vec3(0.0f, 1.0f, 0.0f));
+			matrices.push_back(glm::scale(m, glm::vec3(s)));
+		}
+		return matrices;
+	};
+
+	srand(10);
+	// setInstances must be called before the model is copied into the object
+	Model forest(tree, 92814, 6, true, false);
+	forest.setInstances(randomMatrices(5000, 100.0f, 0.03f, 0.07f));
+	scene10->addDrawableObject(forest, createMaterial(instanced10, nullptr, 0, glm::vec3(0.2f, 0.6f, 0.2f)), 1.0f, glm::vec3(0.0f)).setCanBePicked(false);
+
+	Model grass(bushes, 8730, 6, true, false);
+	grass.setInstances(randomMatrices(10000, 100.0f, 0.1f, 0.3f));
+	scene10->addDrawableObject(grass, createMaterial(instanced10, nullptr, 0, glm::vec3(0.4f, 0.8f, 0.3f)), 1.0f, glm::vec3(0.0f)).setCanBePicked(false);
+
+	scene10->addDrawableObject(Model(plain, sizeof(plain) / (6 * sizeof(float)), 6, true, false), createMaterial(ground10, nullptr, 0, glm::vec3(0.45f, 0.29f, 0.13f)), 50.0f, glm::vec3(0.0f));
+
+	scene10->addLight(glm::vec3(0.0f), glm::vec4(1.0f), glm::vec4(0.3f), 0, glm::vec3(-0.3f, -1.0f, -0.2f)); // directional
+	scene10->setAmbient(glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
 
 	printf("Created %zu scenes, change them with 1-%zu\n", scenes.size(), scenes.size());
 

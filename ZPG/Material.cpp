@@ -28,4 +28,9 @@ void Material::bind()
 
 	shaderProgram_->setUniform("fragmentColor", color_);
 	shaderProgram_->setUniform("useColor", useColor_ ? 1 : 0);
+
+	shaderProgram_->setUniform("ra", ra_);
+	shaderProgram_->setUniform("rd", rd_);
+	shaderProgram_->setUniform("rs", rs_);
+	shaderProgram_->setUniform("shininess", shininess_);
 }

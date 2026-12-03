@@ -22,7 +22,7 @@ public:
 
 	ShaderProgram* addShaderProgram(const char* vertexFile, const char* fragmentFile);
 	DrawableObject& addDrawableObject(Model model, Material material, float scale = 1.0f, glm::vec3 offset = glm::vec3(0.2f), float speed = 0.0f, glm::vec3 velocity = glm::vec3(0.0f));
-	Light* addLight(glm::vec3 position = glm::vec3(0.0f), glm::vec4 diffuse = glm::vec4(1.0f), glm::vec4 specular = glm::vec4(1.0f), int type = 1, glm::vec3 direction = glm::vec3(0.0f, -1.0f, 0.0f));
+	Light* addLight(glm::vec3 position = glm::vec3(0.0f), glm::vec4 diffuse = glm::vec4(1.0f), glm::vec4 specular = glm::vec4(1.0f), int type = 1, glm::vec3 direction = glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3 att = glm::vec3(1.0f, 0.8f, 0.2f), float cutOff = 0.97f);
 
 	void update(float deltaTime);
 	void draw();

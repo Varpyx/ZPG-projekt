@@ -101,6 +101,11 @@ static void keyCallback(GLFWwindow* window, int key, int scancodes, int action, 
 	// Nums 1-9 for switching scenes
 	if (action == GLFW_PRESS || action == GLFW_REPEAT)
 	{
+		if (key == GLFW_KEY_0)
+		{
+			application->switchScene(9); // scene 10
+			return;
+		}
 		if (key >= GLFW_KEY_1 && key <= GLFW_KEY_9)
 		{
 			application->switchScene(static_cast<size_t>(key - GLFW_KEY_1));

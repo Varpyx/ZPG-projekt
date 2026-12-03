@@ -90,7 +90,7 @@ void ShaderProgram::setUniform(const char* name, glm::mat4 value)
 	if (location == -1)
 		return;
 
-	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
+	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value)); //same as &value[0][0]
 }
 
 void ShaderProgram::setUniform(const char* name, glm::vec4 value)
