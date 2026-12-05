@@ -1,7 +1,8 @@
 #include "Scene.h"
 #include "Models/tree.h"
 #include "Models/sphere.h"
-#include "Models/suzi_flat.h"
+#include "Models/truck.h"
+#include "Texture.h"
 #include "Transformation/Rotation.h"
 #include "Transformation/Scale.h"
 #include <glm/ext/scalar_constants.hpp>
@@ -112,7 +113,7 @@ void Scene::draw()
 
 	int i = 1;
 	for (auto& object : objects_) {
-		int id = object->canBePicked() ? i : 0;
+		int id = (object->canBePicked() && i <= 255) ? i : 0;   // stencil is 8-bit: objects after 255 cannot be picked
 		glStencilFunc(GL_ALWAYS, static_cast<GLint>(id), 0xFF); 
 		glStencilMask(0xFF);
 		object->setIndex(id);
@@ -231,11 +232,13 @@ void Scene::startBezierSpline(std::vector<glm::vec3> points, float speed)
 	if (treeShader_ == nullptr)
 		treeShader_ = addShaderProgram("shaders/tree.vert", "shaders/phong.frag");
 
-	Material treeMaterial(treeShader_, glm::vec3(0.3f, 0.8f, 0.2f));
-	treeMaterial.setUseColor(true);
+	ShaderProgram* carShader = addShaderProgram("shaders/uv.vert", "shaders/uv.frag");
+	Material carMaterial(carShader, glm::vec3(1.0f));
+	Texture carTexture("Textures/colormap.png");
+	carMaterial.setTexture(&carTexture, 0);
 
 	DrawableObject& target = addDrawableObject(
-		Model(suziFlat, 2904, 6, true, false), treeMaterial, 0.2f, points.front());
+		Model(truck, truckVertexCount, 8, true, false, false, true), carMaterial, 1.25f, points.front());
 	target.addTransformation(std::make_unique<Rotation>(glm::vec3(0.0f, 1.0f, 0.0f), 90.0f)); // face +Z -> +X (tangent)
 	CubicSpline* spline = target.setCubicSpline(points, speed);
 
@@ -243,6 +246,6 @@ void Scene::startBezierSpline(std::vector<glm::vec3> points, float speed)
 	pointMaterial.setUseColor(true);
 
 	for (int k = 0; k < static_cast<int>(points.size()); k++)
-		addDrawableObject(Model(sphere, 2880, 6, true, false), pointMaterial, 0.05f, points[k]).setCurvePoint(spline, k);
+		addDrawableObject(Model(sphere, 2880, 6, true, false), pointMaterial, 0.15f, points[k]).setCurvePoint(spline, k);
 }
 

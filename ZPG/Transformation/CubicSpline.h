@@ -15,7 +15,6 @@ public:
 private:
 	float speed_;
 	float t_ = 0.0f;
-	int direction = 1;
 	glm::mat4 A_;
 	std::vector<glm::vec3> points_;   // all control points (3n + 1)
 };

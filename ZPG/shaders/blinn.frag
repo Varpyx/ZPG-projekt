@@ -9,7 +9,7 @@ struct Light {
     vec4 direction;
     vec3 att;
     int type;
-    float cutOff; // cos of the cone half-angle (spotlight only)
+    float cutOff;
 };
 
 in vec3 worldPos;

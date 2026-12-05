@@ -293,7 +293,7 @@ void Application::initialization()
 
 	glfwSetWindowIconifyCallback(window_, window_iconify_callback);
 
-	glfwSetWindowSizeCallback(window_, window_size_callback);
+	glfwSetFramebufferSizeCallback(window_, window_size_callback);
 
 	// Get framebuffer size and set the viewport
 	int width, height;
