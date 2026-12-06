@@ -8,7 +8,7 @@ struct Light {
     vec4 direction;
     vec3 att;
     int type;
-    float cutOff; // cos of the cone half-angle (spotlight only)
+    float cutOff; 
 };
 
 in vec2 vUV;
@@ -24,7 +24,6 @@ uniform vec4 ambient; // amb of the scene
 
 uniform vec3 fragmentColor;
 
-// material: ambient, diffuse, specular reflection and shininess
 uniform vec3 ra;
 uniform vec3 rd;
 uniform vec3 rs;

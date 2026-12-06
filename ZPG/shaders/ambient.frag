@@ -4,7 +4,7 @@ out vec4 fragColor;
 
 uniform vec4 ambient;
 uniform vec3 fragmentColor;
-uniform vec3 ra; // material ambient reflection
+uniform vec3 ra; // material amb
 
 void main(void)
 {

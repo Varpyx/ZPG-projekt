@@ -78,7 +78,7 @@ void Scene::draw()
 		//lights
 		program->setUniform("ambient", ambient_);
 
-		const int maxLights = 10; // must match MAX_LIGHTS in shaders
+		const int maxLights = 10; 
 		int lightCount = std::min(static_cast<int>(lights_.size()), maxLights);
 		bool flashlight = flashlightOn_ && lightCount < maxLights; // flashlight only if it still fits
 		program->setUniform("numberOfLights", lightCount + (flashlight ? 1 : 0));
@@ -109,11 +109,11 @@ void Scene::draw()
 	}
 
 	glEnable(GL_STENCIL_TEST);
-	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE); //stencil failed, depth failed, all pass - we replace
 
 	int i = 1;
 	for (auto& object : objects_) {
-		int id = (object->canBePicked() && i <= 255) ? i : 0;   // stencil is 8-bit: objects after 255 cannot be picked
+		int id = (object->canBePicked() && i <= 255) ? i : 0; 
 		glStencilFunc(GL_ALWAYS, static_cast<GLint>(id), 0xFF); 
 		glStencilMask(0xFF);
 		object->setIndex(id);
@@ -237,9 +237,8 @@ void Scene::startBezierSpline(std::vector<glm::vec3> points, float speed)
 	Texture carTexture("Textures/colormap.png");
 	carMaterial.setTexture(&carTexture, 0);
 
-	DrawableObject& target = addDrawableObject(
-		Model(truck, truckVertexCount, 8, true, false, false, true), carMaterial, 1.25f, points.front());
-	target.addTransformation(std::make_unique<Rotation>(glm::vec3(0.0f, 1.0f, 0.0f), 90.0f)); // face +Z -> +X (tangent)
+	DrawableObject& target = addDrawableObject(Model(truck, truckVertexCount, 8, true, false, false, true), carMaterial, 1.25f, points.front());
+	target.addTransformation(std::make_unique<Rotation>(glm::vec3(0.0f, 1.0f, 0.0f), 90.0f)); // face +Z -> +X
 	CubicSpline* spline = target.setCubicSpline(points, speed);
 
 	Material pointMaterial(treeShader_, glm::vec3(1.0f, 0.3f, 0.3f));

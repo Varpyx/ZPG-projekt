@@ -5,8 +5,8 @@
 Camera::Camera(glm::vec3 eye, glm::vec3 target, float aspect, float fovRadians, float nearPlane, float farPlane)
     : eye_(eye), target_(glm::normalize(target)), fov_(fovRadians), aspect_(aspect), near_(nearPlane), far_(farPlane)
 {
-    alpha_ = glm::degrees(std::acos(target_.y));
-    fi_ = glm::degrees(std::atan2(target_.z, target_.x));
+	alpha_ = glm::degrees(std::acos(target_.y)); //y = cos(alpha) - so we do it backwards
+	fi_ = glm::degrees(std::atan2(target_.z, target_.x)); //x = r*cos(fi), z = r * sin(fi)
 }
 
 glm::mat4 Camera::getViewMatrix()
@@ -71,9 +71,9 @@ void Camera::processMouse(float x, float y)
     float radAlpha = glm::radians(alpha_);
     float radFi = glm::radians(fi_);
 
+    target_.y = std::cos(radAlpha);
     target_.x = std::sin(radAlpha) * std::cos(radFi);
     target_.z = std::sin(radAlpha) * std::sin(radFi);
-    target_.y = std::cos(radAlpha);
 
     target_ = glm::normalize(target_);
     notifyObservers();

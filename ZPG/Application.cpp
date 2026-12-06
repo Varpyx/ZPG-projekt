@@ -140,7 +140,7 @@ void Application::processCameraInput(float deltaTime)
 	}
 
 	Camera& cam = scenes_[activeScene_]->getCamera();
-	const float d = moveSpeed_ * deltaTime;
+	float d = moveSpeed_ * deltaTime;
 
 	if (glfwGetKey(window_, GLFW_KEY_W) == GLFW_PRESS) cam.toFront(d);
 	if (glfwGetKey(window_, GLFW_KEY_S) == GLFW_PRESS) cam.toBack(d);

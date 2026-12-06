@@ -66,13 +66,15 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	Material doorMaterial = createMaterial(uvShader1, "Textures/T_door_basecolor.png", 0, glm::vec3(1.0f));
 	Material chairMaterial = createMaterial(uvShader1, "Textures/T_OrangeChair_BaseColor.png", 0, glm::vec3(1.0f));
 	Material shrekMaterial = createMaterial(uvShader1, "Textures/shrek.png", 0, glm::vec3(1.0f));
+	shrekMaterial.setCoefficients(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.1f), 8.0f);
+	
 	Material fionaMaterial = createMaterial(uvShader1, "Textures/fiona.png", 0, glm::vec3(1.0f));
 	Material boardMaterial = createMaterial(uvShader1, "Textures/T_Whiteboard_BaseColor.png", 0, glm::vec3(1.0f));
 
 	scene1->addDrawableObject(
 		Model(SM_WhiteboardModel, SM_WhiteboardVertexCount, 8, true, false, false, true), boardMaterial,
 		0.1f, glm::vec3(-0.37f, 0.0f, 0.5f), 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
-	scene1->addLight(glm::vec3(0.0f, 0.35f, 0.4f), glm::vec4(1.0f), glm::vec4(1.0f));
+	scene1->addLight(glm::vec3(0.0f, 0.2f, 0.4f), glm::vec4(1.0f), glm::vec4(1.0f));
 	//scene1->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(basic, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.01f, glm::vec3(0.0f, 0.3f, 0.4f));
 
 	//we set room to not pickable
@@ -300,7 +302,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	scene7->addLight(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec4(1.0f), glm::vec4(1.0f));
 	//scene7->addLight(glm::vec3(0.0f, 0.0f, -3.0f), glm::vec4(1.0f), glm::vec4(1.0f), 0, glm::vec3(0.0f, 0.0f, -3.0f));
 	//scene7->addLight(glm::vec3(0.0f, 1.0f, 0.0f), glm::vec4(1.0f), glm::vec4(1.0f));
-	scene7->addLight(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec4(1.0f), glm::vec4(1.0f), 2, glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(1.0f, 0.1f, 0.05f), 0.9f);
+	//scene7->addLight(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec4(1.0f), glm::vec4(1.0f), 2, glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(1.0f, 0.1f, 0.05f), 0.9f);
 	scene7->setAmbient(glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
 	ShaderProgram* ball1 = scene7->addShaderProgram("shaders/light.vert", "shaders/diffuse.frag");
 	ShaderProgram* ball2 = scene7->addShaderProgram("shaders/light.vert", "shaders/phong.frag");
@@ -311,8 +313,10 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(ball1, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(0.0f, 1.0f, 0.0f));
 	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(ball2, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(1.0f, 0.0f, 0.0f));
 	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), createMaterial(ball3, nullptr, 0, glm::vec3(0.385, 0.647, 0.812)), 0.3f, glm::vec3(0.0f, -1.0f, 0.0f));
+	
 	Material blinnMaterial = createMaterial(ball4, nullptr, 0, glm::vec3(0.385, 0.647, 0.812));
-	blinnMaterial.setCoefficients(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), 64.0f); 
+	//blinnMaterial.setCoefficients(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), 64.0f); 
+	
 	scene7->addDrawableObject(Model(sphere, 2880, 6, true, false), blinnMaterial, 0.3f, glm::vec3(-1.0f, 0.0f, 0.0f));
 	scene7->addDrawableObject(Model(login2, sizeof(login2) / (6 * sizeof(float)), 6, true, false), createMaterial(login7, nullptr, 0, glm::vec3(1.0f, 1.0f, 1.0f)), 0.3f, glm::vec3(1.8f, -0.8f, 0.0f));
 
@@ -398,7 +402,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	ShaderProgram* uvShader9 = scene9->addShaderProgram("shaders/uv.vert", "shaders/uv.frag");
 
 	Material grass9 = createMaterial(uvShader9, "Textures/grass.png", 0, glm::vec3(1.0f));
-	grass9.setCoefficients(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.0f), 1.0f);   // grass: no specular
+	grass9.setCoefficients(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.0f), 1.0f);   // grass: no spec
 	scene9->addDrawableObject(Model(PlaneModel, 2904, 8, true, false, false, true), grass9, 0.7f).setCanBePicked(false);
 
 	scene9->createSkybox(
@@ -410,18 +414,12 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 		"Textures/cubemap/negz.jpg");
 
 	scene9->startBezierSpline({
-		glm::vec3(-13.0f, 0.25f,  7.0f), glm::vec3(-10.0f, 0.25f,  8.0f), glm::vec3( -6.0f, 0.25f,  8.0f),
-		glm::vec3( -3.0f, 0.25f,  8.0f), glm::vec3(  0.0f, 0.25f,  8.0f), glm::vec3(  3.0f, 0.25f,  7.0f),
-		glm::vec3(  5.0f, 0.25f,  7.0f), glm::vec3(  8.0f, 0.25f,  7.0f), glm::vec3( 11.0f, 0.25f,  9.0f),
-		glm::vec3( 13.0f, 0.25f,  8.0f), glm::vec3( 15.0f, 0.25f,  7.0f), glm::vec3( 18.0f, 0.25f,  4.0f),
-		glm::vec3( 19.0f, 0.25f,  2.0f), glm::vec3( 19.0f, 0.25f,  0.0f), glm::vec3( 16.0f, 0.25f, -4.0f),
-		glm::vec3( 14.0f, 0.25f, -5.0f), glm::vec3( 11.0f, 0.25f, -6.0f), glm::vec3(  7.0f, 0.25f, -4.0f),
-		glm::vec3(  5.0f, 0.25f, -4.0f), glm::vec3(  2.0f, 0.25f, -5.0f), glm::vec3(  0.0f, 0.25f, -7.0f),
-		glm::vec3( -2.0f, 0.25f, -8.0f), glm::vec3( -5.0f, 0.25f, -8.0f), glm::vec3( -9.0f, 0.25f, -9.0f),
-		glm::vec3(-12.0f, 0.25f, -8.0f), glm::vec3(-14.0f, 0.25f, -7.0f), glm::vec3(-18.0f, 0.25f, -3.0f),
-		glm::vec3(-19.0f, 0.25f, -1.0f), glm::vec3(-19.0f, 0.25f,  2.0f), glm::vec3(-16.0f, 0.25f,  5.0f),
-		glm::vec3(-13.0f, 0.25f,  7.0f)
-		}, 0.04f);
+		glm::vec3(-16.0f, 0.25f,  0.0f), glm::vec3(-16.0f, 0.25f,  4.0f), glm::vec3( -9.0f, 0.25f,  8.0f),
+		glm::vec3(  0.0f, 0.25f,  8.0f), glm::vec3(  9.0f, 0.25f,  8.0f), glm::vec3( 16.0f, 0.25f,  4.0f),
+		glm::vec3( 16.0f, 0.25f,  0.0f), glm::vec3( 16.0f, 0.25f, -4.0f), glm::vec3(  9.0f, 0.25f, -8.0f),
+		glm::vec3(  0.0f, 0.25f, -8.0f), glm::vec3( -9.0f, 0.25f, -8.0f), glm::vec3(-16.0f, 0.25f, -4.0f),
+		glm::vec3(-16.0f, 0.25f,  0.0f)
+		}, 0.1f);
 
 	scene9->addLight(glm::vec3(0.0f), glm::vec4(0.8f), glm::vec4(0.0f), 0, glm::vec3(-0.4f, -1.0f, -0.3f)); // sun
 	scene9->setAmbient(glm::vec4(0.4f, 0.4f, 0.4f, 1.0f));
@@ -451,7 +449,7 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	forest.setInstances(treeMatrices);
 	scene10->addDrawableObject(forest, createMaterial(instanced10, nullptr, 0, glm::vec3(0.2f, 0.6f, 0.2f)), 1.0f, glm::vec3(0.0f));
 
-	scene10->addDrawableObject(Model(plain, sizeof(plain) / (6 * sizeof(float)), 6, true, false), createMaterial(ground10, nullptr, 0, glm::vec3(0.45f, 0.29f, 0.13f)), 50.0f, glm::vec3(0.0f));
+	scene10->addDrawableObject(Model(plain, sizeof(plain) / (6 * sizeof(float)), 6, true, false), createMaterial(ground10, nullptr, 0, glm::vec3(0.45f, 0.29f, 0.13f)), 50.0f, glm::vec3(0.0f)).setCanBePicked(false);
 
 	scene10->addLight(glm::vec3(0.0f), glm::vec4(1.0f), glm::vec4(0.3f), 0, glm::vec3(-0.3f, -1.0f, -0.2f)); // directional
 	scene10->setAmbient(glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));

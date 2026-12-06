@@ -28,7 +28,6 @@ glm::mat4 CubicSpline::getModelMatrix()
 	// start index of segment 0,3,6,9...
 	int i = 3 * seg;
 
-	//normal bezier
 	glm::mat4x3 B = glm::mat4x3(points_[i], points_[i + 1], points_[i + 2], points_[i + 3]);
 	glm::vec4 parameters = glm::vec4(u * u * u, u * u, u, 1.0f);
 	glm::vec3 position = parameters * A_ * glm::transpose(B);

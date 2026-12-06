@@ -31,6 +31,6 @@ private:
 	glm::vec4 specular_;
 	int type_;
 	glm::vec3 direction_;
-	float cutOff_; // cos of the cone half-angle, only for spotlight (type 2)
+	float cutOff_; // cos of the cone, only for spotlight (type 2)
 	DrawableObject* object_ = nullptr;
 };

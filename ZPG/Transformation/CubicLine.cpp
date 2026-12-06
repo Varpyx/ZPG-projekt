@@ -20,7 +20,6 @@ glm::mat4 CubicLine::getModelMatrix()
 	//coeficients
 	glm::vec4 parameters = glm::vec4(t_ * t_ * t_, t_ * t_, t_, 1.0f);
 
-	
 	glm::vec3 position = parameters * A_ * glm::transpose(B_); //B is transpozed so we can multiply it with A and parameters
 
 	float mu = 1.0f - t_; // (1-t)
@@ -31,10 +30,7 @@ glm::mat4 CubicLine::getModelMatrix()
 	// calc angle of rotation
 	float angle = std::atan2(tangent.y, tangent.x);
 
-	//insert calculated positions into matrix
 	glm::mat4 m = glm::translate(glm::mat4(1.0f), position);
-
-	//rotate around z axis
 	return glm::rotate(m, angle, glm::vec3(0.0f, 0.0f, 1.0f));
 }
 

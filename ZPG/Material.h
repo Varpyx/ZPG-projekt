@@ -18,7 +18,7 @@ public:
 	void setUseColor(bool useColor) { useColor_ = useColor; }
 	bool useColor() { return useColor_; }
 
-	// Phong reflection coefficients: ambient, diffuse, specular and shininess
+	// ambient, diffuse, specular and shininess
 	void setCoefficients(glm::vec3 ra, glm::vec3 rd, glm::vec3 rs, float shininess)
 	{ ra_ = ra; rd_ = rd; rs_ = rs; shininess_ = shininess; }
 
@@ -29,8 +29,8 @@ private:
 	glm::vec3 color_ = glm::vec3(1.0f);
 	bool useColor_ = false;
 
-	glm::vec3 ra_ = glm::vec3(1.0f);   // ambient reflection
-	glm::vec3 rd_ = glm::vec3(1.0f);   // diffuse reflection
-	glm::vec3 rs_ = glm::vec3(1.0f);   // specular reflection
-	float shininess_ = 32.0f;          // bigger = smaller, sharper highlight
+	glm::vec3 ra_ = glm::vec3(1.0f); 
+	glm::vec3 rd_ = glm::vec3(1.0f);   
+	glm::vec3 rs_ = glm::vec3(1.0f);  
+	float shininess_ = 32.0f;          
 };

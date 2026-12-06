@@ -36,18 +36,18 @@ void DrawableObject::setTransformation(std::unique_ptr<CompositeTransformation> 
 
 void DrawableObject::update(float deltaTime)
 {
-	transformation_->update(deltaTime); // updates the curve too
+	transformation_->update(deltaTime); 
 }
 
 glm::mat4 DrawableObject::getModelMatrix()
 {
-	return transformation_->getModelMatrix(); // curve (if any) is the first item of the composite
+	return transformation_->getModelMatrix(); 
 }
 
 void DrawableObject::setPath(std::unique_ptr<Transformation> path)
 {
 	path_ = path.get();
-	if (translation_) translation_->setOffset(glm::vec3(0.0f)); // position comes from the curve
+	if (translation_) translation_->setOffset(glm::vec3(0.0f)); // set transaltion to 0, curve calculates position
 	transformation_->addTransformationFront(std::move(path));   // must be first: Curve * T * R * S
 }
 

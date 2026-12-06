@@ -9,7 +9,7 @@ struct Light {
     vec4 direction;
     vec3 att;
     int type;
-    float cutOff; // cos of the cone half-angle (spotlight only)
+    float cutOff;
 };
 
 in vec3 worldPos;
@@ -22,7 +22,6 @@ uniform int numberOfLights;
 uniform vec4 ambient;
 uniform vec3 fragmentColor;
 
-// material: ambient and diffuse reflection (Lambert has no specular part)
 uniform vec3 ra;
 uniform vec3 rd;
 
