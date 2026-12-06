@@ -222,7 +222,7 @@ void Scene::startCubicLine(glm::vec3 p1, glm::vec3 p2, glm::vec3 p3, glm::vec3 p
 
 	glm::vec3 points[4] = { p1, p2, p3, p4 };
 	for (int k = 0; k < 4; k++)
-		addDrawableObject(Model(sphere, 2880, 6, true, false), pointMaterial, 0.05f, points[k]).setCurvePoint(line, k);
+		addDrawableObject(Model(sphere, 2880, 6, true, false), pointMaterial, 0.01f, points[k]).setCurvePoint(line, k);
 }
 
 void Scene::startBezierSpline(std::vector<glm::vec3> points, float speed)
@@ -245,6 +245,6 @@ void Scene::startBezierSpline(std::vector<glm::vec3> points, float speed)
 	pointMaterial.setUseColor(true);
 
 	for (int k = 0; k < static_cast<int>(points.size()); k++)
-		addDrawableObject(Model(sphere, 2880, 6, true, false), pointMaterial, 0.15f, points[k]).setCurvePoint(spline, k);
+		addDrawableObject(Model(sphere, 2880, 6, true, false), pointMaterial, 0.25f, points[k]).setCurvePoint(spline, k);
 }
 

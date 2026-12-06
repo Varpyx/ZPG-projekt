@@ -56,5 +56,5 @@ private:
 	int curveIndex_ = -1;
 
 	void setPath(std::unique_ptr<Transformation> path);
-	Transformation* path_ = nullptr; // curve this object rides on (owned by transformation_)
+	Transformation* path_ = nullptr; // curve this object rides on
 };

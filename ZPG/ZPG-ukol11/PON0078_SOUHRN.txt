@@ -1,0 +1,7 @@
+1. Splněno - Vytvořena třída CubicLine, bezier zadan 4 body, ktere si vybere uživatel v modu pomocí klavesy V. Pozice jsou vykresleny kuličkou a model je strom. V režimu pohybu (B) je možné markery posunout a přepočítá se bezier.
+
+2. Splněno - Možnost napevno v scenebuilderu vytvořit bezierovu spline křivku. Vytvořena nová třída CubicSpline - v kodu počíta beziera po 4 bodech, stejně jako CubicLine, akorat rozdělene na segmenty. místo natáčení kolem osy Z otačíme kolem Y.
+
+3. Splněno - počítame atan2 pro vypočet zatočení auta při pohybu po křivce. C0 - body navazují, dochazi k trhavemu natočení, G1 - bod před a za zlomovým bodem jsou v jedné linii - plynulé otáčení C1 - body jsou ve stejne linii a stejně daleko - plynulé otaáčení i rychlost.
+
+4. Splněno - vykreslení 5000 stromu ve sceně 10, pomocí 1 drawcallu. Možnost ovladat všechny modely pickovanim naraz.

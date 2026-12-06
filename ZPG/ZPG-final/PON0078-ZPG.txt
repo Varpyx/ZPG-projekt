@@ -1,0 +1,53 @@
+Zpracované témata:
+
+Lambertův osvětlovací model: diffuse.frag počítá jen ambientní a difuzní složku max(dot(L,N),0). Používá se na podlahu v lese (scéna 3) a na jednu kouli ve scéně 7.
+
+Phongův osvětlovací model: phong.frag a uv.frag počítají I = Ia + Σ(Id + Is) s odraženým vektorem reflect(-L,N). Používá se na stromy, keře, planety a texturované modely.
+
+Blinnův–Phongův model: blinn.frag počítá odlesk s halfway vektorem normalize(L+V). Ve scéně 7 jsou vedle sebe 4 koule (ambient, Lambert, Phong, Blinn) pro porovnání.
+
+Modelovací transformace: třídy Translation, Rotation, Scale a ParametricLine, CubicLine, CubicSpline. Každá vrací svou matici přes getModelMatrix() a může se animovat v update(dt).
+
+Skládání transformací: CompositeTransformation (návrhový vzor Composite) násobí matice v pořadí Curve·T·R·S. 
+
+Zobrazovací transformace: Camera::getViewMatrix() přes glm::lookAt(eye, eye+target, up). Směr pohledu se počítá ze sférických souřadnic (úhly φ a α), ovládání je WASD + mezerník/Ctrl + myš.
+
+Projekční transformace: glm::perspective(fov, aspect, near, far). Při změně velikosti okna se přepočítá aspect a viewport (onWindowResize).
+
+Afinní a projektivní prostor: homogenní souřadnice, kde bod má w = 1 (vec4(pos,1.0), pozice světla) a vektor má w = 0 (směr světla). Normály se převádějí normálovou maticí transpose(inverse(mat3(M))), protože při nerovnoměrné změně měřítka by jinak nebyly kolmé (úkol 7). U skyboxu se z view matice odstraňuje translace mat4(mat3(view)).
+
+Textury (UV, mapování): třída Textur. UV souřadnice jsou ve VBO na atributu 3 a sampler v uv.frag.
+
+Skybox: třída Skybox s cubemapou ze 6 textur. Kreslí se s vypnutým zápisem do hloubky a hned potom se maže depth buffer. Je v denní i noční variantě.
+
+Základní typy světel: třída Light s typem 0 (směrové), 1 (bodové) a 2 (reflekto). Světla se dají připojit k objektu (světlušky létající po parametrické přímce). Reflektor (baterka): klávesa F přidá spot světlo s pozicí a směrem kamery. Kužel se počítá přes cutOff a okraj je plynulý (clamp((dot−α)/(1−α))).
+
+Materiál: třída Material drží shader, barvu, volitelnou texturu a koeficienty ra, rd, rs a shininess.
+
+Více shader programů: každá scéna má několik programů (phong, blinn, diffuse, ambient, uv, tree, clock, login, instanced, skybox). Kamera je předává pomocí vzoru Observer (ICameraObserver), takže se view/projection uniformy posílají jen při změně.
+
+Identifikace objektů (picking): při kreslení se do stencil bufferu zapisuje ID objektu a po kliknutí se čte glReadPixels(GL_STENCIL_INDEX). Podle režimu se objekt otočí (R), zvětší (C), smaže (X) nebo posune bod Bézierovy křivky (B). Statické objekty mají ID 0.
+
+Unproject: glm::unProject převede bod na obrazovce do světových souřadnic. Na tuto pozici se vloží strom nebo se zadají body přímky či Bézierovy křivky. Při kliknutí do prázdna se objekt dá 5 jednotek před kameru.
+
+Řešení viditelnosti (Z-buffer): GL_DEPTH_TEST a mazání depth bufferu každý snímek. Skybox se kreslí s glDepthMask(GL_FALSE), aby nepřekryl scénu.
+
+Popis a načítání modelů: třída Model má VBO a VAO s proměnnou strukturou vrcholu (pozice, normála, barva, UV, i jiné pořadí barvy a normály). Data jsou ve vygenerovaných .h polích.
+
+Generovaný model loginu: login2.h je ve většině scén. Shader login.frag ho obarvuje podle abs(normála).
+
+Bézierova křivka: CubicLine počítá kubiku maticově ([t³ t² t 1]·A·Bᵀ). Body zadává uživatel kliknutím (režim V) a dají se za běhu posouvat (B). Objekt se natáčí podle tečny přes atan2.
+
+Spline křivky: CubicSpline skládá Bézierovy segmenty (3n+1 bodů) a auto po nich jezdí ve scéně 9.
+
+Instancing: 5000 stromů jedním draw callem glDrawArraysInstanced. Matice instancí jsou v druhém VBO (atributy 4–7, glVertexAttribDivisor(…,1)) a picking ovládá všechny stromy naráz (scéna 10).
+
+
+-------------------------------------------------------------------
+Nezpracovaná témata
+
+Malířův algoritmus (viditelnost řeším jen Z-bufferem)
+
+Skydome (mám jen skybox s cubemapou)
+
+Načítání modelů ze souboru (OBJ / Assimp). Modely byly vygenerovany přes script v bledneru do .h filu, používám pouze ty.

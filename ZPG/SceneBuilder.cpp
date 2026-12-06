@@ -454,6 +454,14 @@ std::vector<std::unique_ptr<Scene>> SceneBuilder::buildScenes(float aspect)
 	scene10->addLight(glm::vec3(0.0f), glm::vec4(1.0f), glm::vec4(0.3f), 0, glm::vec3(-0.3f, -1.0f, -0.2f)); // directional
 	scene10->setAmbient(glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
 
+	scene10->createSkybox(
+		"Textures/skybox_night/left.png",
+		"Textures/skybox_night/right.png",
+		"Textures/skybox_night/top.png",
+		"Textures/skybox_night/bottom.png",
+		"Textures/skybox_night/front.png",
+		"Textures/skybox_night/back.png");
+
 	printf("Created %zu scenes, change them with 1-%zu\n", scenes.size(), scenes.size());
 
 	return scenes;
